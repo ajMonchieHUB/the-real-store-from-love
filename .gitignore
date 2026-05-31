@@ -1,0 +1,6 @@
+# Local helper scripts for updating the static catalog.
+# These are not needed on GitHub Pages.
+tools/add-product.mjs
+
+# macOS local metadata.
+.DS_Store

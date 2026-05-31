@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Real Store</title>
+    <meta
+      name="description"
+      content="Static storefront with local listings, direct seller contact, and client-side filtering."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="#top" aria-label="The Real Store home">
+          <span class="brand-mark">TR</span>
+          <span class="brand-copy">
+            <strong>The Real Store</strong>
+            <span>Static storefront for direct meet-ups</span>
+          </span>
+        </a>
+        <nav class="header-nav" aria-label="Primary">
+          <a href="#catalog">Catalog</a>
+          <a href="#how-it-works">How it works</a>
+        </nav>
+        <a class="header-email" href="mailto:ajmalinao03@gmail.com">ajmalinao03@gmail.com</a>
+      </div>
+    </header>
+
+    <main class="page-shell" id="top">
+      <section class="hero-grid">
+        <article class="hero-panel hero-copy">
+          <p class="eyebrow">No login. No checkout. No backend.</p>
+          <h1>Browse items and message the seller directly.</h1>
+          <p class="hero-text">
+            This site is a true static website built with HTML, CSS, JavaScript, and a static JSON catalog.
+            Customers can view products, photos, prices, and location, then contact the seller by email or SMS.
+          </p>
+          <div class="hero-actions">
+            <a class="button primary" href="#catalog">View listings</a>
+            <a class="button secondary" href="mailto:ajmalinao03@gmail.com">Email seller</a>
+          </div>
+        </article>
+
+        <aside class="hero-panel seller-card">
+          <p class="eyebrow">Seller Info</p>
+          <h2>Direct contact only</h2>
+          <div class="seller-points">
+            <p>Location: Quezon City</p>
+            <p>Payment: Face-to-face / meet-up</p>
+            <p>Contact: ajmalinao03@gmail.com</p>
+          </div>
+          <div class="contact-actions">
+            <a class="contact-chip" href="mailto:ajmalinao03@gmail.com">Email</a>
+            <a class="contact-chip" href="sms:+639000000000">SMS</a>
+          </div>
+        </aside>
+      </section>
+
+      <section class="content-grid" id="catalog">
+        <aside class="sidebar-stack">
+          <article class="panel controls-panel">
+            <p class="eyebrow">Catalog</p>
+            <h2>Find an item</h2>
+            <label class="search-wrap">
+              <span class="sr-only">Search products</span>
+              <input id="searchInput" type="search" placeholder="Search title, category, or location" />
+            </label>
+            <div class="filter-chips" id="categoryFilters"></div>
+          </article>
+
+          <article class="panel" id="how-it-works">
+            <p class="eyebrow">How It Works</p>
+            <h2>Static and simple</h2>
+            <div class="info-list">
+              <p>1. Open the page and browse available listings.</p>
+              <p>2. Filter items using JavaScript search and category chips.</p>
+              <p>3. Contact the seller directly to arrange the meet-up.</p>
+            </div>
+          </article>
+        </aside>
+
+        <section class="catalog-panel">
+          <div class="catalog-head panel">
+            <div>
+              <p class="eyebrow">Available Products</p>
+              <h2>Current listings</h2>
+            </div>
+            <p class="result-summary" id="resultSummary">Loading items...</p>
+          </div>
+          <div class="product-grid" id="productGrid" aria-live="polite"></div>
+        </section>
+      </section>
+    </main>
+
+    <template id="productCardTemplate">
+      <article class="product-card">
+        <img class="product-image" alt="" />
+        <div class="product-body">
+          <div class="product-head">
+            <div>
+              <p class="product-category"></p>
+              <h3 class="product-title"></h3>
+            </div>
+            <span class="product-condition"></span>
+          </div>
+          <p class="product-price"></p>
+          <p class="product-location"></p>
+          <p class="product-description"></p>
+          <div class="product-actions">
+            <a class="button primary product-message" href="mailto:ajmalinao03@gmail.com">Message Seller</a>
+            <a class="button secondary product-photo" target="_blank" rel="noreferrer">View Photo</a>
+          </div>
+        </div>
+      </article>
+    </template>
+
+    <div class="modal-overlay hidden" id="productModalOverlay" aria-hidden="true">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button class="modal-close" type="button" id="modalCloseButton" aria-label="Close product details">
+          Close
+        </button>
+        <div class="modal-layout">
+          <img class="modal-image" id="modalImage" alt="" />
+          <div class="modal-content">
+            <p class="eyebrow" id="modalCategory"></p>
+            <h2 id="modalTitle"></h2>
+            <p class="modal-price" id="modalPrice"></p>
+            <p class="modal-meta" id="modalMeta"></p>
+            <p class="modal-description" id="modalDescription"></p>
+            <div class="product-actions">
+              <a class="button primary" id="modalMessageLink" href="mailto:ajmalinao03@gmail.com">Message Seller</a>
+              <a class="button secondary" id="modalPhotoLink" target="_blank" rel="noreferrer">Open Photo</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script id="fallbackProducts" type="application/json">
+      [
+        {
+          "title": "Lego SPEED CHAMPIONS Series",
+          "price": 2000,
+          "category": "Lego",
+          "condition": "New",
+          "location": "Quezon City",
+          "statusLabel": "Available for meet-up",
+          "description": "Lego F1 Team SPEED CHAMPIONS Series: McLaren",
+          "image": "./uploads/1780196151805-5bb9ea48-b92f-4102-946e-cd44b530ffdb.jpg"
+        },
+        {
+          "title": "Lego SPEED CHAMPIONS Series",
+          "price": 2000,
+          "category": "Lego",
+          "condition": "New",
+          "location": "Quezon City",
+          "statusLabel": "Available for meet-up",
+          "description": "Lego F1 Team SPEED CHAMPIONS Series: Oracle RB Racing",
+          "image": "./uploads/1780196042214-5dba09e0-49ce-4e8c-96d4-61f4a92d388f.jpg"
+        },
+        {
+          "title": "Lego SPEED CHAMPIONS Series",
+          "price": 2000,
+          "category": "Lego",
+          "condition": "New",
+          "location": "Quezon City",
+          "statusLabel": "Available for meet-up",
+          "description": "Lego F1 Team SPEED CHAMPIONS Series: Ferrari",
+          "image": "./uploads/1780195962512-3f6801a9-8b07-40f7-8fc1-ea7dd5cca792.jpg"
+        },
+        {
+          "title": "Lego SPEED CHAMPIONS Series",
+          "price": 2000,
+          "category": "Lego",
+          "condition": "New",
+          "location": "Quezon City",
+          "statusLabel": "Available for meet-up",
+          "description": "Lego F1 Team SPEED CHAMPIONS Series: AMG Petronas",
+          "image": "./uploads/1780195847066-c4c41380-00c6-45f4-bc42-89c04c482258.jpg"
+        },
+        {
+          "title": "Lego SPEED CHAMPIONS Series",
+          "price": 2000,
+          "category": "Lego",
+          "condition": "New",
+          "location": "Quezon City",
+          "statusLabel": "Available for meet-up",
+          "description": "Lego F1 Team SPEED CHAMPIONS Series: Revolut",
+          "image": "./uploads/1780195686587-a9fa07eb-accb-452d-a789-aabd3a80534c.jpg"
+        },
+        {
+          "title": "2-pieces Casual in Blue",
+          "price": 500,
+          "category": "Co-ords",
+          "condition": "Good",
+          "location": "Quezon City",
+          "statusLabel": "Available for meet-up",
+          "description": "cotton fabric, casual occasion, blue 2-piece set. crop, long maxi",
+          "image": "./uploads/1779969607215-2b6ba4ea-57ef-4c4d-8fe0-acac755bbe55.jpg"
+        }
+      ]
+    </script>
+
+    <script src="./js/app.js"></script>
+  </body>
+</html>
